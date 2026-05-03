@@ -1,0 +1,59 @@
+name: Ensure CLAUDE.md
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  update-claude:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Recreate CLAUDE.md
+        run: |
+          cat > CLAUDE.md <<'EOF'
+          # CLAUDE.md
+
+          Este repositório já foi iniciado localmente com Git e o repositório remoto no GitHub foi criado.
+
+          Repositório remoto:
+          - https://github.com/Eliane-mak/claudeeliane
+
+          Para manter o projeto sincronizado com o GitHub, use estes comandos no terminal dentro da pasta do projeto:
+
+          - `git add .`
+          - `git commit -m "Atualização do projeto"`
+          - `git push`
+
+          Sempre que fizer alterações no projeto, execute os três comandos acima para enviar as mudanças ao GitHub.
+
+          Este repositório também possui uma GitHub Action que garante que este arquivo seja atualizado automaticamente sempre que o projeto for alterado e enviado para o GitHub.
+
+          Se precisar criar outro repositório no futuro, use:
+
+          1. `gh auth login`
+             - escolha `GitHub.com`
+             - escolha `HTTPS`
+             - faça login no navegador
+
+          2. `cd "c:\Users\Eliane Bispo\Desktop\claudeeliane"`
+
+          3. `gh repo create claudeeliane --public --source . --remote origin --push`
+             - para repo privado, use `--private`
+          EOF
+
+      - name: Commit and push CLAUDE.md if changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add CLAUDE.md
+            git commit -m "chore: update CLAUDE.md instructions"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
