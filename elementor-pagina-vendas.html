@@ -1,0 +1,404 @@
+<!--
+=============================================================
+  ARQUIVO PARA ELEMENTOR - ELIANE SILVA
+=============================================================
+  COMO USAR:
+  1. Faça upload das imagens no WordPress:
+     Painel > Mídia > Adicionar novo
+     Suba todas as imagens das pastas: fotos eliane, foto capa,
+     depoimentos e o arquivo capa-videos.png
+
+  2. Copie o endereço (URL) de cada imagem após o upload e
+     substitua os textos IMAGEM_*** abaixo pelo URL real.
+
+  3. No WordPress, crie uma nova Página:
+     - Título: Eliane Silva | Hipnoterapeuta
+     - Template: Elementor Canvas (sem cabeçalho/rodapé do tema)
+
+  4. Clique em "Editar com Elementor"
+
+  5. Arraste o elemento "HTML" para a página
+
+  6. Cole TODO este código dentro do campo HTML
+
+  7. Clique em Publicar
+=============================================================
+-->
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;500;600;700&display=swap');
+
+.es{--purple:#6b3fa0;--purple-dark:#4e2d78;--purple-light:#9b6ec8;--gold:#c9a96e;--text:#1e1e1e;--muted:#666;--border:#e8e0f0;--green:#2e7d52;--red:#c0392b;--bg-soft:#faf8f5;--bg-purple:#f5f0f8;font-family:'Inter',system-ui,sans-serif;line-height:1.7;color:var(--text)}
+.es *{box-sizing:border-box;margin:0;padding:0}
+.es a{color:inherit;text-decoration:none}
+.es h1,.es h2,.es h3{font-family:'Playfair Display',Georgia,serif;line-height:1.2}
+.es em{font-style:italic;color:var(--purple)}
+.es-wrap{width:min(1100px,calc(100% - 2.5rem));margin:0 auto}
+.es-sec{padding:5rem 0}
+.es-label{display:inline-block;color:var(--purple);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.2em;margin-bottom:.75rem}
+.es-sec h2{font-size:clamp(1.8rem,2.8vw,2.6rem);color:var(--text);margin-bottom:2.5rem}
+
+/* BOTÕES */
+.es-btn{display:inline-flex;align-items:center;justify-content:center;padding:.9rem 2rem;border-radius:999px;font-weight:700;font-size:1rem;transition:transform .2s,box-shadow .2s;cursor:pointer;text-decoration:none}
+.es-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(107,63,160,.25)}
+.es-btn-p{background:linear-gradient(135deg,var(--purple),var(--purple-dark));color:#fff!important}
+.es-btn-lg{padding:1.1rem 2.8rem;font-size:1.1rem}
+
+/* NAV */
+.es-nav{background:#fff;border-bottom:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.06);position:sticky;top:0;z-index:999}
+.es-nav-in{display:flex;align-items:center;justify-content:space-between;padding:1rem 0}
+.es-brand{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--purple-dark)}
+.es-nav-cta{background:var(--purple);color:#fff!important;padding:.65rem 1.4rem;border-radius:999px;font-weight:600;font-size:.9rem}
+.es-nav-cta:hover{background:var(--purple-dark)}
+
+/* HERO */
+.es-hero{background:linear-gradient(135deg,#faf8ff 0%,#f0e8f8 100%);padding:5rem 0 4rem}
+.es-hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:4rem;align-items:center}
+.es-hero-text{display:flex;flex-direction:column;align-items:flex-start}
+.es-hero-photo{display:flex;justify-content:center}
+.es-hero-img{width:100%;max-width:420px;border-radius:24px;object-fit:cover;aspect-ratio:3/4;box-shadow:0 20px 60px rgba(107,63,160,.25)}
+.es-eyebrow{display:inline-block;background:rgba(107,63,160,.1);color:var(--purple);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.18em;padding:.5rem 1.2rem;border-radius:999px;margin-bottom:1.5rem}
+.es-hero h1{font-size:clamp(2.2rem,3.5vw,3.2rem);color:var(--text);margin-bottom:1.5rem}
+.es-hero-sub{font-size:1.1rem;color:var(--muted);max-width:540px;margin:0 0 2.5rem}
+.es-hero-note{margin-top:1.2rem;font-size:.9rem;color:var(--muted)}
+
+/* PROBLEMAS */
+.es-problems{background:var(--bg-soft)}
+.es-prob-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:2.5rem}
+.es-prob-item{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;font-size:.97rem;display:flex;align-items:center;gap:.75rem}
+.es-x{color:var(--red);font-weight:700;font-size:1.1rem;flex-shrink:0}
+.es-prob-cta{background:var(--bg-purple);border-left:4px solid var(--purple);border-radius:12px;padding:2rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.es-prob-cta p{font-size:1.05rem;max-width:500px}
+
+/* MÉTODO */
+.es-what{background:#fff}
+.es-what-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+.es-what-card{background:var(--bg-purple);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:transform .2s}
+.es-what-card:hover{transform:translateY(-4px)}
+.es-icon{font-size:2rem;margin-bottom:1rem}
+.es-what-card h3{font-size:1.15rem;color:var(--purple-dark);margin-bottom:.75rem}
+.es-what-card p{color:var(--muted);font-size:.97rem}
+
+/* COMPARAÇÃO */
+.es-compare{background:var(--bg-soft)}
+.es-table{border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.es-thead,.es-trow{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center}
+.es-thead{background:var(--purple-dark);padding:1rem 1.5rem}
+.es-tcol{font-weight:700;font-size:.95rem;text-align:center;color:#fff}
+.es-trow{padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:#fff}
+.es-trow:nth-child(odd){background:var(--bg-soft)}
+.es-trow:last-child{border-bottom:none}
+.es-titem{font-weight:600;font-size:.95rem}
+.es-tbad{text-align:center;font-weight:600;font-size:.9rem;color:var(--red)}
+.es-tgood{text-align:center;font-weight:600;font-size:.9rem;color:var(--green)}
+
+/* PROCESSO */
+.es-process{background:var(--bg-purple)}
+.es-proc-grid{display:flex;align-items:flex-start;gap:1rem;margin-bottom:3rem}
+.es-proc-step{flex:1;background:#fff;border-radius:16px;padding:2rem;box-shadow:0 4px 20px rgba(107,63,160,.08)}
+.es-step-n{font-size:2.5rem;font-weight:800;font-family:'Playfair Display',serif;color:var(--purple-light);margin-bottom:1rem}
+.es-proc-step h3{font-size:1.1rem;color:var(--purple-dark);margin-bottom:.75rem}
+.es-proc-step p{color:var(--muted);font-size:.95rem}
+.es-proc-arrow{font-size:2rem;color:var(--purple-light);padding-top:2.5rem;flex-shrink:0}
+.es-proc-cta{text-align:center}
+
+/* DEPOIMENTOS */
+.es-dep{background:#fff}
+.es-dep-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:3rem}
+.es-dep-img{width:100%;border-radius:16px;object-fit:cover;box-shadow:0 4px 20px rgba(0,0,0,.1);border:1px solid var(--border);transition:transform .2s}
+.es-dep-img:hover{transform:scale(1.02)}
+.es-vid-sec h3{font-size:1.4rem;color:var(--purple-dark);margin-bottom:1.5rem}
+.es-vids{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.es-vthumb{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;cursor:pointer;box-shadow:0 8px 30px rgba(107,63,160,.25);transition:transform .2s}
+.es-vthumb:hover{transform:scale(1.02)}
+.es-vcapa{width:100%;height:100%;object-fit:cover;display:block}
+.es-voverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);transition:background .2s}
+.es-vthumb:hover .es-voverlay{background:rgba(0,0,0,.4)}
+.es-vplay{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--purple-dark);font-size:1.6rem;display:flex;align-items:center;justify-content:center;padding-left:4px;box-shadow:0 4px 20px rgba(0,0,0,.3);transition:transform .2s}
+.es-vthumb:hover .es-vplay{transform:scale(1.1)}
+
+/* GARANTIA */
+.es-guarantee{background:linear-gradient(135deg,var(--purple-dark),#2d1a4e);color:#fff}
+.es-guar-in{display:flex;align-items:center;gap:2.5rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:3rem}
+.es-guar-icon{font-size:5rem;flex-shrink:0}
+.es-guarantee h2{color:#fff;margin-bottom:1rem;font-size:1.8rem}
+.es-guarantee p{color:rgba(255,255,255,.85);margin-bottom:1.75rem;font-size:1.05rem}
+.es-guarantee .es-btn-p{background:#fff;color:var(--purple-dark)!important}
+
+/* SOBRE */
+.es-about{background:var(--bg-soft)}
+.es-about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:4rem;align-items:center}
+.es-about-img{width:100%;border-radius:20px;object-fit:cover;aspect-ratio:3/4;box-shadow:0 12px 40px rgba(107,63,160,.2);display:block}
+.es-about-text h2{margin-bottom:1.25rem}
+.es-about-text p{color:var(--muted);margin-bottom:1rem}
+.es-certs{margin:1.75rem 0;display:flex;flex-direction:column;gap:.6rem}
+.es-cert{color:var(--green);font-weight:600;font-size:.95rem}
+
+/* FAQ */
+.es-faq{background:#fff}
+.es-faq-list{display:flex;flex-direction:column;gap:.75rem}
+.es-faq-item{border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.es-faq-item summary{padding:1.25rem 1.5rem;font-weight:600;font-size:1rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;background:var(--bg-soft);transition:background .2s}
+.es-faq-item summary:hover{background:var(--bg-purple)}
+.es-faq-item summary::after{content:'+';font-size:1.4rem;color:var(--purple);flex-shrink:0;margin-left:1rem}
+.es-faq-item[open] summary::after{content:'−'}
+.es-faq-item p{padding:1.25rem 1.5rem;color:var(--muted);font-size:.97rem;border-top:1px solid var(--border)}
+
+/* CTA FINAL */
+.es-cta{background:linear-gradient(135deg,#f0e8f8 0%,#e8d8f5 100%);text-align:center}
+.es-cta-in{max-width:620px;margin:0 auto}
+.es-cta h2{font-size:clamp(2rem,3vw,2.8rem);margin-bottom:1rem}
+.es-cta p{color:var(--muted);margin-bottom:2rem;font-size:1.05rem}
+.es-cta-note{margin-top:1.2rem;font-size:.9rem;color:var(--muted)}
+
+/* RODAPÉ */
+.es-footer{background:var(--text);color:rgba(255,255,255,.7);padding:2.5rem 0}
+.es-footer-in{text-align:center}
+.es-footer-in p{margin-bottom:.4rem;font-size:.9rem}
+.es-footer-in strong{color:#fff}
+
+/* RESPONSIVO */
+@media(max-width:900px){
+  .es-hero-grid,.es-what-grid,.es-about-grid{grid-template-columns:1fr}
+  .es-hero-grid{gap:2.5rem;text-align:center}
+  .es-hero-text{align-items:center}
+  .es-hero-img{max-width:300px;aspect-ratio:1/1}
+  .es-prob-grid{grid-template-columns:1fr}
+  .es-proc-grid{flex-direction:column}
+  .es-proc-arrow{transform:rotate(90deg);align-self:center;padding:0}
+  .es-thead,.es-trow{grid-template-columns:1fr 1fr}
+  .es-titem{display:none}
+  .es-guar-in{flex-direction:column;text-align:center}
+  .es-prob-cta{flex-direction:column;text-align:center}
+  .es-dep-imgs,.es-vids{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:500px){
+  .es-dep-imgs,.es-vids{grid-template-columns:1fr}
+  .es-sec{padding:3.5rem 0}
+  .es-hero h1{font-size:2rem}
+}
+</style>
+
+<div class="es">
+
+  <!-- NAVEGAÇÃO -->
+  <nav class="es-nav">
+    <div class="es-wrap es-nav-in">
+      <a class="es-brand" href="#es-topo">Eliane Silva</a>
+      <a class="es-nav-cta" href="https://wa.me/5541992036327" target="_blank">Agendar sessão</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="es-hero" id="es-topo">
+    <div class="es-wrap es-hero-grid">
+      <div class="es-hero-text">
+        <span class="es-eyebrow">Hipnoterapia Sistêmica + Neurociência</span>
+        <h1>Você ainda carrega traumas, medos e bloqueios que <em>impedem você de viver de verdade?</em></h1>
+        <p class="es-hero-sub">Usando hipnose clínica estruturada em neurociência e análise corporal, eu ajudo mulheres a se libertarem de traumas, fobias e padrões que sabotam sua vida — de forma profunda, rápida e duradoura.</p>
+        <a class="es-btn es-btn-p es-btn-lg" href="https://wa.me/5541992036327" target="_blank">Quero me libertar agora</a>
+        <p class="es-hero-note">Sessão individual · R$ 300,00 · Vagas limitadas</p>
+      </div>
+      <div class="es-hero-photo">
+        <!-- SUBSTITUA pela URL da imagem da pasta "fotos eliane" após upload no WordPress -->
+        <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-03-at-13.23.43.jpeg" alt="Eliane Silva - Hipnoterapeuta Sistêmica" class="es-hero-img" />
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEMAS -->
+  <section class="es-sec es-problems" id="es-problemas">
+    <div class="es-wrap">
+      <p class="es-label">Isso é para você se...</p>
+      <h2>Você se identifica com algum desses padrões?</h2>
+      <div class="es-prob-grid">
+        <div class="es-prob-item"><span class="es-x">✗</span> Sente ansiedade ou medo sem saber a causa</div>
+        <div class="es-prob-item"><span class="es-x">✗</span> Tem fobias que paralisam sua vida</div>
+        <div class="es-prob-item"><span class="es-x">✗</span> Repete relacionamentos dolorosos</div>
+        <div class="es-prob-item"><span class="es-x">✗</span> Carrega traumas do passado que ainda doem</div>
+        <div class="es-prob-item"><span class="es-x">✗</span> Sente bloqueios emocionais que impedem seu crescimento</div>
+        <div class="es-prob-item"><span class="es-x">✗</span> Tem crises de pânico ou fobia social</div>
+        <div class="es-prob-item"><span class="es-x">✗</span> Tentou terapia antes mas não sentiu resultado</div>
+        <div class="es-prob-item"><span class="es-x">✗</span> Sente o corpo tenso, pesado ou adoecido pelo estresse</div>
+      </div>
+      <div class="es-prob-cta">
+        <p>Se você respondeu <strong>sim</strong> para qualquer um desses itens, a Hipnoterapia Sistêmica pode mudar sua vida.</p>
+        <a class="es-btn es-btn-p" href="https://wa.me/5541992036327" target="_blank">Quero saber mais</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÉTODO -->
+  <section class="es-sec es-what" id="es-metodo">
+    <div class="es-wrap">
+      <p class="es-label">O método</p>
+      <h2>O que é Hipnoterapia Sistêmica com Neurociência?</h2>
+      <div class="es-what-grid">
+        <div class="es-what-card"><div class="es-icon">🧠</div><h3>Hipnose Clínica Estruturada</h3><p>Técnica validada pela neurociência que acessa o subconsciente para ressignificar traumas, fobias e crenças limitantes na raiz — não apenas nos sintomas.</p></div>
+        <div class="es-what-card"><div class="es-icon">🔬</div><h3>Reprogramação Mental</h3><p>Utilizando princípios da neuroplasticidade, criamos novos padrões neurais que substituem os programas mentais que causam sofrimento.</p></div>
+        <div class="es-what-card"><div class="es-icon">🌿</div><h3>Análise Corporal Sistêmica</h3><p>O corpo guarda memórias emocionais. Através da análise corporal, identificamos onde o trauma está armazenado e promovemos a liberação física e emocional.</p></div>
+        <div class="es-what-card"><div class="es-icon">💜</div><h3>Abordagem Sistêmica Feminina</h3><p>Método desenvolvido especialmente para mulheres, considerando os padrões sistêmicos familiares que influenciam traumas, relacionamentos e autoestima.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARAÇÃO -->
+  <section class="es-sec es-compare" id="es-comparacao">
+    <div class="es-wrap">
+      <p class="es-label">Por que é diferente</p>
+      <h2>Hipnoterapia Sistêmica x Terapia Convencional</h2>
+      <div class="es-table">
+        <div class="es-thead"><div></div><div class="es-tcol">Terapia Convencional</div><div class="es-tcol">Hipnoterapia Sistêmica</div></div>
+        <div class="es-trow"><div class="es-titem">Acesso ao subconsciente</div><div class="es-tbad">✗ Limitado</div><div class="es-tgood">✓ Direto e profundo</div></div>
+        <div class="es-trow"><div class="es-titem">Velocidade de resultado</div><div class="es-tbad">✗ Anos de sessões</div><div class="es-tgood">✓ Resultados desde a 1ª sessão</div></div>
+        <div class="es-trow"><div class="es-titem">Trabalha a raiz do trauma</div><div class="es-tbad">✗ Apenas sintomas</div><div class="es-tgood">✓ Causa e raiz emocional</div></div>
+        <div class="es-trow"><div class="es-titem">Análise corporal</div><div class="es-tbad">✗ Não inclui</div><div class="es-tgood">✓ Parte essencial do processo</div></div>
+        <div class="es-trow"><div class="es-titem">Base em neurociência</div><div class="es-tbad">✗ Abordagem geral</div><div class="es-tgood">✓ Neuroplasticidade aplicada</div></div>
+        <div class="es-trow"><div class="es-titem">Foco em mulheres</div><div class="es-tbad">✗ Abordagem genérica</div><div class="es-tgood">✓ Método específico feminino</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESSO -->
+  <section class="es-sec es-process" id="es-processo">
+    <div class="es-wrap">
+      <p class="es-label">Como funciona</p>
+      <h2>O processo da sua transformação em 3 etapas</h2>
+      <div class="es-proc-grid">
+        <div class="es-proc-step"><div class="es-step-n">01</div><h3>Mapeamento Emocional</h3><p>Na primeira sessão, identificamos os padrões, traumas e bloqueios presentes no seu sistema emocional e corporal. É o diagnóstico preciso antes da transformação.</p></div>
+        <div class="es-proc-arrow">→</div>
+        <div class="es-proc-step"><div class="es-step-n">02</div><h3>Reprogramação Profunda</h3><p>Com a hipnose clínica e análise corporal, acessamos o subconsciente e ressignificamos as memórias que geram o sofrimento. O cérebro cria novos caminhos neurais.</p></div>
+        <div class="es-proc-arrow">→</div>
+        <div class="es-proc-step"><div class="es-step-n">03</div><h3>Integração e Liberdade</h3><p>Você sai com novas ferramentas, padrões liberados e uma percepção transformada de si mesma. A mudança é sentida no corpo, nas emoções e nas escolhas do dia a dia.</p></div>
+      </div>
+      <div class="es-proc-cta">
+        <a class="es-btn es-btn-p es-btn-lg" href="https://wa.me/5541992036327" target="_blank">Quero começar minha transformação</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPOIMENTOS -->
+  <section class="es-sec es-dep" id="es-depoimentos">
+    <div class="es-wrap">
+      <p class="es-label">Resultados reais</p>
+      <h2>O que as mulheres dizem após as sessões</h2>
+
+      <div class="es-dep-imgs">
+        <!-- SUBSTITUA cada IMAGEM_DEP_* pela URL após upload no WordPress -->
+        <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-03-at-13.27.00.jpeg" alt="Depoimento" class="es-dep-img" />
+        <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-03-at-13.27.00-1.jpeg" alt="Depoimento" class="es-dep-img" />
+        <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-03-at-13.27.00-2.jpeg" alt="Depoimento" class="es-dep-img" />
+        <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-03-at-13.27.48.jpeg" alt="Depoimento" class="es-dep-img" />
+        <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-03-at-13.27.48-1.jpeg" alt="Depoimento" class="es-dep-img" />
+      </div>
+
+      <div class="es-vid-sec">
+        <h3>Depoimentos em vídeo</h3>
+        <div class="es-vids">
+          <div class="es-vthumb" onclick="esPlay(this,'KIqgE5Gta6Y')">
+            <!-- SUBSTITUA http://emp.elianebisposantos.com/wp-content/uploads/2026/05/capa-videos.png pela URL após upload no WordPress -->
+            <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/capa-videos.png" alt="Assistir depoimento" class="es-vcapa" />
+            <div class="es-voverlay"><div class="es-vplay">&#9654;</div></div>
+          </div>
+          <div class="es-vthumb" onclick="esPlay(this,'3BfuwYbmumI')">
+            <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/capa-videos.png" alt="Assistir depoimento" class="es-vcapa" />
+            <div class="es-voverlay"><div class="es-vplay">&#9654;</div></div>
+          </div>
+          <div class="es-vthumb" onclick="esPlay(this,'bWFW5nuwvGc')">
+            <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/capa-videos.png" alt="Assistir depoimento" class="es-vcapa" />
+            <div class="es-voverlay"><div class="es-vplay">&#9654;</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GARANTIA -->
+  <section class="es-sec es-guarantee" id="es-garantia">
+    <div class="es-wrap">
+      <div class="es-guar-in">
+        <div class="es-guar-icon">🛡️</div>
+        <div>
+          <h2>Garantia de Satisfação Total</h2>
+          <p>Se ao final da sua primeira sessão você não sentir nenhuma diferença, eu devolvo 100% do seu investimento. Sem burocracia, sem perguntas. Confio completamente no poder desse trabalho — e você pode confiar também.</p>
+          <a class="es-btn es-btn-p" href="https://wa.me/5541992036327" target="_blank">Agendar minha sessão com garantia</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section class="es-sec es-about" id="es-sobre">
+    <div class="es-wrap es-about-grid">
+      <div>
+        <!-- SUBSTITUA pela URL da imagem da pasta "foto capa" após upload no WordPress -->
+        <img src="http://emp.elianebisposantos.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-03-at-13.34.53.jpeg" alt="Eliane Silva" class="es-about-img" />
+      </div>
+      <div class="es-about-text">
+        <p class="es-label">Quem é Eliane Silva</p>
+        <h2>Hipnoterapeuta Sistêmica especializada em traumas e fobias femininas</h2>
+        <p>Com uma abordagem que une hipnose clínica, neurociência e análise corporal sistêmica, ajudo mulheres a se libertarem dos padrões emocionais que causam sofrimento — de forma profunda e duradoura.</p>
+        <p>Meu método é focado exclusivamente em mulheres, porque entendo que os traumas femininos têm raízes sistêmicas únicas que precisam de uma abordagem especializada.</p>
+        <div class="es-certs">
+          <div class="es-cert">✓ Certificada em Hipnose Clínica Estruturada em Neurociência</div>
+          <div class="es-cert">✓ Formação em Terapia Sistêmica</div>
+          <div class="es-cert">✓ Certificação IED Psicanálise</div>
+          <div class="es-cert">✓ Academia Para Terapeuta</div>
+          <div class="es-cert">✓ Análise Corporal Sistêmica</div>
+          <div class="es-cert">✓ Especialização em Neurociência Aplicada</div>
+        </div>
+        <a class="es-btn es-btn-p" href="https://wa.me/5541992036327" target="_blank">Falar com Eliane</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="es-sec es-faq" id="es-faq">
+    <div class="es-wrap">
+      <p class="es-label">Dúvidas frequentes</p>
+      <h2>Perguntas que toda mulher faz antes de começar</h2>
+      <div class="es-faq-list">
+        <details class="es-faq-item"><summary>A hipnose é segura? Vou perder o controle?</summary><p>Sim, é totalmente segura. Durante a hipnose você permanece consciente e no controle o tempo todo. A hipnose clínica é um estado de foco profundo — semelhante a quando você está tão concentrada em um filme que não ouve barulhos ao redor. Você nunca faz nada que não queira.</p></details>
+        <details class="es-faq-item"><summary>Qualquer pessoa pode ser hipnotizada?</summary><p>Sim. Todas as pessoas entram em estado de transe naturalmente durante o dia (ao dirigir, assistir TV, ler). A hipnose clínica usa essa capacidade natural de forma terapêutica. A disposição e confiança no processo são os únicos requisitos.</p></details>
+        <details class="es-faq-item"><summary>Quantas sessões vou precisar?</summary><p>Muitas clientes sentem mudanças significativas desde a primeira sessão. O número total varia conforme o objetivo — traumas mais antigos podem precisar de mais sessões. Durante a consulta inicial, definimos juntas o planejamento ideal para o seu caso.</p></details>
+        <details class="es-faq-item"><summary>A hipnoterapia trata fobias realmente?</summary><p>Sim. Fobias são padrões subconscientes de resposta ao medo. A hipnoterapia acessa exatamente esse nível e ressignifica a memória emocional que criou a fobia. Os resultados costumam ser rápidos e duradouros.</p></details>
+        <details class="es-faq-item"><summary>O que é análise corporal sistêmica?</summary><p>É uma abordagem que reconhece que traumas emocionais ficam armazenados no corpo. Através de técnicas específicas, identificamos onde o trauma está "preso" no corpo e promovemos sua liberação de forma integrada com o trabalho mental.</p></details>
+        <details class="es-faq-item"><summary>As sessões são presenciais ou online?</summary><p>Oferecemos ambas as modalidades. A hipnose clínica funciona muito bem no formato online, com a mesma eficácia da sessão presencial. Entre em contato para escolher o formato ideal para você.</p></details>
+        <details class="es-faq-item"><summary>Qual o valor e como funciona o pagamento?</summary><p>A sessão individual tem valor de R$ 300,00. O pagamento é realizado antes da sessão via PIX, cartão ou transferência. Ao final da primeira sessão, caso não sinta nenhuma diferença, devolvemos 100% do valor.</p></details>
+        <details class="es-faq-item"><summary>Hipnoterapia substitui tratamento psiquiátrico?</summary><p>Não substitui, mas complementa. A hipnoterapia sistêmica é uma abordagem terapêutica complementar. Se você faz uso de medicação ou acompanhamento psiquiátrico, informe durante o agendamento para que possamos planejar o melhor atendimento.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="es-sec es-cta" id="es-contato">
+    <div class="es-wrap es-cta-in">
+      <h2>Pronta para se libertar do que te prende?</h2>
+      <p>Clique no botão abaixo e venha conversar comigo pelo WhatsApp. Vou entender seu caso e te explicar como posso te ajudar.</p>
+      <a class="es-btn es-btn-p es-btn-lg" href="https://wa.me/5541992036327" target="_blank">Falar com Eliane no WhatsApp</a>
+      <p class="es-cta-note">Sessão individual · R$ 300,00 · Garantia de satisfação total</p>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer class="es-footer">
+    <div class="es-wrap es-footer-in">
+      <p><strong>Eliane Silva</strong> · Hipnoterapeuta Sistêmica</p>
+      <p>Este site tem fins informativos. A hipnoterapia não substitui tratamento médico ou psiquiátrico.</p>
+      <p>© 2025 Eliane Silva · Todos os direitos reservados</p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+function esPlay(w,id){
+  var f=document.createElement('iframe');
+  f.src='https://www.youtube.com/embed/'+id+'?autoplay=1';
+  f.title='Depoimento';f.frameBorder='0';
+  f.allow='accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture';
+  f.allowFullscreen=true;
+  f.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;border:none;';
+  w.innerHTML='';w.appendChild(f);w.style.cursor='default';
+}
+</script>

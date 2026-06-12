@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Analisador de Campanhas · Bruna Costa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ─── TOKENS ─────────────────────────────────────────── */
+:root{
+  --P:#6b3fa0; --PD:#4e2d78; --PL:#9b6ec8; --PS:#f5f0f8; --PB:#ede0f8;
+  --G:#c9a96e; --GD:#a07840; --GS:#fdf6ec;
+  --VE:#2e7d52; --VS:#e6f4ea;
+  --AM:#b8890a; --AS:#fef9e7;
+  --VM:#c0392b; --VS2:#fce8e6;
+  --TX:#1e1e1e; --MU:#6b7280; --BO:#e8e0f0;
+  --BG:#f8f5fc; --WH:#fff;
+  --SH:0 4px 24px rgba(107,63,160,.10);
+  --SH2:0 8px 40px rgba(107,63,160,.18);
+}
+
+/* ─── RESET ──────────────────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;color:var(--TX);background:var(--BG);min-height:100vh;}
+h1,h2,h3,h4{font-family:'Playfair Display',serif;}
+
+/* ─── HEADER ─────────────────────────────────────────── */
+.hdr{
+  background:linear-gradient(135deg,#2d1b4e 0%,var(--PD) 35%,var(--P) 70%,#7c3aed 100%);
+  padding:48px 48px 40px; position:relative; overflow:hidden;
+}
+.hdr::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+  background:rgba(201,169,110,.06);top:-200px;right:-100px;pointer-events:none;}
+.hdr::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;
+  background:rgba(255,255,255,.03);bottom:-150px;left:-50px;pointer-events:none;}
+.hdr-in{max-width:1280px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.hdr-marca{display:flex;align-items:center;gap:16px;}
+.hdr-logo{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;}
+.hdr-texto h1{font-size:clamp(1.5rem,2.5vw,2rem);color:#fff;letter-spacing:-.02em;}
+.hdr-texto h1 em{color:var(--G);font-style:italic;}
+.hdr-texto p{color:rgba(255,255,255,.65);font-size:.85rem;margin-top:2px;}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.hdr-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:7px 18px;border-radius:999px;font-size:.72rem;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:.14em;text-transform:uppercase;}
+.hdr-autor{font-size:.78rem;color:rgba(255,255,255,.5);}
+.hdr-autor strong{color:var(--G);}
+
+/* ─── LEGENDA ─────────────────────────────────────────── */
+.lgd{background:var(--PD);padding:10px 48px;position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(201,169,110,.25);}
+.lgd-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.lgd-tit{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.4);margin-right:8px;white-space:nowrap;}
+.lp{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:.7rem;font-weight:600;}
+.lp-dot{width:7px;height:7px;border-radius:50%;}
+.lp-v{background:rgba(46,125,82,.18);border:1px solid rgba(46,125,82,.35);color:#86efac;}
+.lp-a{background:rgba(184,137,10,.18);border:1px solid rgba(184,137,10,.35);color:#fcd34d;}
+.lp-r{background:rgba(192,57,43,.18);border:1px solid rgba(192,57,43,.35);color:#fca5a5;}
+.lp-p{background:rgba(107,63,160,.25);border:1px solid rgba(155,110,200,.35);color:#c4b5fd;}
+.lp-g{background:rgba(201,169,110,.18);border:1px solid rgba(201,169,110,.35);color:var(--G);}
+
+/* ─── TOOLTIP ─────────────────────────────────────────── */
+.ttbg{display:none;position:fixed;inset:0;background:rgba(30,10,60,.6);z-index:9999;backdrop-filter:blur(4px);}
+.ttbg.on{display:flex;align-items:center;justify-content:center;}
+.ttbox{background:#fff;border-radius:24px;padding:2rem;max-width:420px;width:92%;box-shadow:0 24px 80px rgba(107,63,160,.35);border-top:5px solid var(--P);animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.ttbox h4{font-size:1.05rem;color:var(--PD);margin-bottom:10px;}
+.ttbox p{font-size:.85rem;color:var(--MU);line-height:1.75;margin-bottom:14px;}
+.tt-onde{background:var(--PS);border-left:3px solid var(--P);border-radius:10px;padding:12px 14px;font-size:.8rem;color:var(--PD);line-height:1.6;}
+.tt-onde b{display:block;margin-bottom:3px;font-weight:700;}
+.tt-btn{margin-top:16px;background:linear-gradient(135deg,var(--P),var(--PD));color:#fff;border:none;padding:11px 28px;border-radius:999px;cursor:pointer;font-weight:700;font-size:.86rem;font-family:'Inter',sans-serif;transition:all .2s;}
+.tt-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(107,63,160,.4);}
+
+/* ─── CONTAINER ──────────────────────────────────────── */
+.wrap{max-width:1280px;margin:0 auto;padding:40px 32px;}
+
+/* ─── CARD BASE ──────────────────────────────────────── */
+.card{background:var(--WH);border-radius:20px;border:1px solid var(--BO);box-shadow:var(--SH);}
+
+/* ─── INTRO ──────────────────────────────────────────── */
+.intro{display:flex;gap:20px;align-items:flex-start;padding:28px 32px;margin-bottom:28px;border-left:5px solid var(--P);}
+.intro .ico{font-size:2.4rem;flex-shrink:0;margin-top:2px;}
+.intro h3{font-size:1rem;color:var(--PD);margin-bottom:7px;}
+.intro p{font-size:.85rem;color:var(--MU);line-height:1.75;}
+.steps-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.step{background:var(--PS);border-radius:10px;padding:6px 14px;display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;color:var(--PD);}
+.step-n{width:19px;height:19px;background:var(--P);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.66rem;font-weight:800;flex-shrink:0;}
+
+/* ─── GRID CAMPS ─────────────────────────────────────── */
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px;margin-bottom:20px;}
+
+/* ─── CAMP CARD ──────────────────────────────────────── */
+.cc{background:var(--WH);border-radius:20px;border:2px solid var(--BO);overflow:hidden;transition:border-color .25s,box-shadow .25s;}
+.cc:focus-within,.cc:hover{border-color:var(--P);box-shadow:var(--SH);}
+.cc-hd{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--PS),var(--WH));cursor:pointer;user-select:none;border-bottom:1px solid var(--BO);}
+.cc-hd-l{display:flex;align-items:center;gap:10px;}
+.cc-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+.cc-hd h3{font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;color:var(--TX);}
+.cc-chevron{color:var(--P);font-size:.85rem;transition:transform .3s;line-height:1;}
+.cc-chevron.up{transform:rotate(180deg);}
+.cc-body{padding:20px;display:none;}
+.cc-body.show{display:block;}
+
+/* ─── SECOES FORM ────────────────────────────────────── */
+.fs{margin-bottom:18px;}
+.fs-h{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;padding:6px 12px;border-radius:8px;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.fs-id{background:#f8f5fc;color:var(--MU);}
+.fs-tr{background:rgba(107,63,160,.07);color:var(--PD);}
+.fs-co{background:rgba(46,125,82,.07);color:var(--VE);}
+.fs-fi{background:var(--GS);color:var(--GD);}
+.fs-qu{background:rgba(192,57,43,.05);color:var(--VM);}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fc{display:flex;flex-direction:column;gap:3px;}
+.fc.w2{grid-column:span 2;}
+.fc-top{display:flex;align-items:center;justify-content:space-between;}
+.fc-lbl{font-size:.75rem;font-weight:600;color:var(--TX);}
+.fc-link{font-size:.67rem;color:var(--P);cursor:pointer;text-decoration:underline;text-underline-offset:2px;transition:color .15s;}
+.fc-link:hover{color:var(--PD);}
+.fi{
+  width:100%;padding:9px 13px;border:1.5px solid var(--BO);border-radius:11px;
+  font-size:.85rem;font-family:'Inter',sans-serif;color:var(--TX);
+  background:var(--BG);transition:all .2s;outline:none;
+}
+.fi:focus{border-color:var(--P);background:#fff;box-shadow:0 0 0 3px rgba(107,63,160,.1);}
+.fi.filled{border-color:var(--VE);background:#fff;}
+.fsel{
+  width:100%;padding:9px 13px;border:1.5px solid var(--BO);border-radius:11px;
+  font-size:.85rem;font-family:'Inter',sans-serif;color:var(--TX);
+  background:var(--BG);transition:all .2s;outline:none;cursor:pointer;
+}
+.fsel:focus{border-color:var(--P);box-shadow:0 0 0 3px rgba(107,63,160,.1);}
+.fdica{font-size:.67rem;color:var(--MU);font-style:italic;}
+.del-btn{background:none;border:none;color:var(--VM);font-size:.76rem;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:4px;margin-top:6px;font-family:'Inter',sans-serif;}
+.del-btn:hover{opacity:.7;}
+
+/* ─── BARRA AÇÕES ────────────────────────────────────── */
+.acbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px;align-items:center;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:999px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .22s;letter-spacing:.01em;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg,var(--P),var(--PD));color:#fff;box-shadow:0 4px 16px rgba(107,63,160,.3);}
+.btn-primary:hover{box-shadow:0 8px 28px rgba(107,63,160,.45);transform:translateY(-2px);}
+.btn-add{background:var(--PS);color:var(--P);border:2px solid var(--PB);}
+.btn-add:hover{background:var(--P);color:#fff;border-color:var(--P);}
+.btn-limpar{background:var(--WH);color:var(--MU);border:2px solid var(--BO);}
+.btn-limpar:hover{border-color:var(--VM);color:var(--VM);}
+
+/* ─── RESULTADOS ─────────────────────────────────────── */
+#res{display:none;}
+.rs{margin-bottom:40px;}
+.rs-tit{font-size:1.5rem;color:var(--PD);margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--BO);display:flex;align-items:center;gap:10px;}
+
+/* ─── RANKING ────────────────────────────────────────── */
+.rk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.rk-card{background:var(--WH);border-radius:20px;padding:28px 18px;text-align:center;border-top:5px solid;position:relative;overflow:visible;box-shadow:var(--SH);transition:transform .2s;}
+.rk-card:hover{transform:translateY(-4px);box-shadow:var(--SH2);}
+.rk-pos{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;color:#fff;border:3px solid var(--BG);}
+.rk-emoji{font-size:2rem;margin-bottom:6px;display:block;}
+.rk-nome{font-size:.82rem;font-weight:700;margin-bottom:6px;color:var(--TX);}
+.rk-score{font-family:'Playfair Display',serif;font-size:3.2rem;font-weight:900;line-height:1;}
+.rk-sub{font-size:.66rem;color:var(--MU);text-transform:uppercase;letter-spacing:.1em;margin-top:2px;}
+.rk-cl{display:inline-block;margin-top:10px;padding:4px 16px;border-radius:999px;font-size:.72rem;font-weight:700;color:#fff;}
+
+/* ─── INSIGHT ────────────────────────────────────────── */
+.insight{background:linear-gradient(135deg,#2d1b4e 0%,var(--PD) 50%,#1e1040 100%);border-radius:20px;padding:28px 32px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden;}
+.insight::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(201,169,110,.08);bottom:-80px;right:-60px;pointer-events:none;}
+.insight h3{font-size:1.2rem;color:var(--G);margin-bottom:14px;position:relative;z-index:1;}
+.insight ul{list-style:none;display:flex;flex-direction:column;gap:9px;position:relative;z-index:1;}
+.insight li{font-size:.86rem;color:rgba(255,255,255,.85);line-height:1.65;display:flex;gap:10px;}
+.insight li::before{content:'→';color:var(--G);font-weight:700;flex-shrink:0;margin-top:1px;}
+
+/* ─── GRÁFICOS ───────────────────────────────────────── */
+.gf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-bottom:24px;}
+.gf-card{background:var(--WH);border-radius:18px;padding:22px;border:1px solid var(--BO);box-shadow:var(--SH);}
+.gf-tit{font-size:.88rem;font-weight:700;color:var(--PD);margin-bottom:16px;display:flex;align-items:center;gap:7px;}
+.gb-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.gb-nome{font-size:.74rem;color:var(--MU);font-weight:600;min-width:105px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gb-track{flex:1;height:28px;background:var(--BG);border-radius:8px;overflow:hidden;border:1px solid var(--BO);}
+.gb-fill{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:10px;font-size:.72rem;font-weight:700;color:#fff;white-space:nowrap;min-width:30px;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.gb-val{font-size:.76rem;font-weight:700;min-width:68px;text-align:right;}
+
+/* ─── TABELA ─────────────────────────────────────────── */
+.tab-wrap{overflow-x:auto;border-radius:18px;border:1px solid var(--BO);box-shadow:var(--SH);margin-bottom:24px;}
+table{width:100%;border-collapse:collapse;font-size:.81rem;}
+th{background:var(--PD);color:#fff;padding:12px 16px;text-align:center;white-space:nowrap;font-weight:600;}
+th:first-child{text-align:left;min-width:170px;border-radius:0;}
+td{padding:10px 16px;border-bottom:1px solid var(--BO);text-align:center;vertical-align:middle;}
+td:first-child{text-align:left;font-size:.76rem;color:var(--MU);font-weight:600;}
+tr.ts td{background:var(--PS);font-weight:700;color:var(--PD);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;}
+tr:nth-child(even):not(.ts) td{background:var(--BG);}
+.tv{color:var(--VE);font-weight:700;}
+.ta{color:var(--AM);font-weight:700;}
+.tr2{color:var(--VM);font-weight:700;}
+
+/* ─── ANÁLISE INDIVIDUAL ─────────────────────────────── */
+.ai{background:var(--WH);border-radius:22px;border:1px solid var(--BO);overflow:hidden;margin-bottom:20px;box-shadow:var(--SH);}
+.ai-hd{padding:22px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--BO);}
+.ai-hd-l{display:flex;align-items:center;gap:13px;}
+.ai-ponto{width:14px;height:14px;border-radius:4px;flex-shrink:0;}
+.ai-hd h3{font-size:1.15rem;margin-bottom:3px;}
+.ai-hd p{font-size:.76rem;color:var(--MU);}
+.sc-circle{width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 6px 20px rgba(0,0,0,.2);}
+.sc-n{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:900;line-height:1;}
+.sc-t{font-size:.57rem;text-transform:uppercase;letter-spacing:.08em;margin-top:1px;}
+.ai-body{padding:22px 28px;}
+
+/* ─── FUNIL ──────────────────────────────────────────── */
+.funil-box{background:var(--PS);border-radius:16px;padding:20px 22px;margin-bottom:20px;border:1px solid var(--PB);}
+.funil-tit{font-size:.86rem;font-weight:700;color:var(--PD);margin-bottom:16px;display:flex;align-items:center;gap:7px;}
+.fn-et{margin-bottom:6px;}
+.fn-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.fn-nome{font-size:.78rem;font-weight:700;color:var(--TX);}
+.fn-val{font-size:.78rem;color:var(--MU);}
+.fn-bar{height:32px;border-radius:9px;display:flex;align-items:center;padding-right:14px;justify-content:flex-end;position:relative;overflow:hidden;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.fn-bar span{font-size:.76rem;font-weight:700;color:#fff;position:relative;z-index:1;}
+.fn-bar::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.13);}
+.fn-seta{text-align:center;font-size:.7rem;color:var(--MU);padding:3px 0;display:flex;align-items:center;justify-content:center;gap:5px;}
+
+/* ─── MÉTRICAS MINI ──────────────────────────────────── */
+.mc4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.mc3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.mc{border-radius:14px;padding:14px 12px;text-align:center;border-top:4px solid;transition:transform .2s;}
+.mc:hover{transform:translateY(-2px);}
+.mc-val{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;line-height:1.1;}
+.mc-lbl{font-size:.68rem;color:var(--MU);margin-top:4px;line-height:1.4;}
+.mc-bdg{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-size:.62rem;font-weight:700;color:#fff;}
+.mc-ve{background:var(--VS);border-color:var(--VE);}
+.mc-ve .mc-val{color:var(--VE);}
+.mc-am{background:var(--AS);border-color:var(--AM);}
+.mc-am .mc-val{color:var(--AM);}
+.mc-vm{background:var(--VS2);border-color:var(--VM);}
+.mc-vm .mc-val{color:var(--VM);}
+.mc-pr{background:var(--PS);border-color:var(--P);}
+.mc-pr .mc-val{color:var(--PD);}
+.mc-go{background:var(--GS);border-color:var(--G);}
+.mc-go .mc-val{color:var(--GD);}
+
+/* ─── BARRAS SAÚDE ───────────────────────────────────── */
+.sh-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.sh-lbl{font-size:.74rem;color:var(--MU);min-width:150px;}
+.sh-track{flex:1;height:10px;background:var(--PS);border-radius:999px;overflow:hidden;}
+.sh-fill{height:100%;border-radius:999px;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.sh-val{font-size:.74rem;font-weight:700;min-width:58px;text-align:right;}
+
+/* ─── RECS ───────────────────────────────────────────── */
+.rec-tit{font-size:.84rem;font-weight:700;color:var(--TX);margin-bottom:12px;}
+.recs{display:flex;flex-direction:column;gap:8px;}
+.rec{display:flex;gap:11px;padding:13px 15px;border-radius:13px;background:var(--BG);border:1px solid var(--BO);transition:box-shadow .2s;}
+.rec:hover{box-shadow:var(--SH);}
+.rec-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;color:#fff;flex-shrink:0;}
+.rec-al .rec-ic{background:var(--VM);}
+.rec-me .rec-ic{background:var(--AM);color:var(--TX);}
+.rec-ba .rec-ic{background:var(--VE);}
+.rec strong{display:block;font-size:.84rem;margin-bottom:3px;color:var(--TX);}
+.rec span{font-size:.79rem;color:var(--MU);line-height:1.6;}
+
+/* ─── UTILS ──────────────────────────────────────────── */
+.sub-lbl{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.16em;color:var(--MU);margin-bottom:9px;margin-top:4px;display:flex;align-items:center;gap:6px;}
+.divider{height:1px;background:var(--BO);margin:18px 0;}
+.footer{text-align:center;padding:28px;color:var(--MU);font-size:.76rem;border-top:1px solid var(--BO);margin-top:8px;}
+
+/* ─── RESPONSIVE ─────────────────────────────────────── */
+@media(max-width:900px){
+  .hdr{padding:32px 20px 28px;}
+  .lgd{padding:8px 20px;}
+  .wrap{padding:24px 16px;}
+  .mc4{grid-template-columns:repeat(2,1fr);}
+  .mc3{grid-template-columns:repeat(2,1fr);}
+  .fg{grid-template-columns:1fr;}
+  .fc.w2{grid-column:span 1;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-marca">
+      <div class="hdr-logo">📊</div>
+      <div class="hdr-texto">
+        <h1>Analisador de <em>Campanhas</em></h1>
+        <p>Sistema especialista de análise e otimização · Google Ads</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge">Análise Profissional</div>
+      <div class="hdr-autor">por <strong>Bruna Costa</strong> · Especialista em Marketing Digital</div>
+    </div>
+  </div>
+</header>
+
+<!-- LEGENDA FIXA -->
+<div class="lgd">
+  <div class="lgd-in">
+    <span class="lgd-tit">Legenda de Cores:</span>
+    <div class="lp lp-v"><div class="lp-dot" style="background:#2e7d52"></div>🟢 Excelente — Meta atingida</div>
+    <div class="lp lp-a"><div class="lp-dot" style="background:#b8890a"></div>🟡 Atenção — Pode melhorar</div>
+    <div class="lp lp-r"><div class="lp-dot" style="background:#c0392b"></div>🔴 Urgente — Abaixo da meta</div>
+    <div class="lp lp-p"><div class="lp-dot" style="background:#9b6ec8"></div>🟣 Tráfego & Qualidade</div>
+    <div class="lp lp-g"><div class="lp-dot" style="background:#c9a96e"></div>✨ Financeiro & ROI</div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div class="ttbg" id="ttbg">
+  <div class="ttbox">
+    <h4 id="ttT">—</h4>
+    <p id="ttD">—</p>
+    <div class="tt-onde"><b>📍 Onde encontrar no Google Ads:</b><span id="ttO">—</span></div>
+    <button class="tt-btn" onclick="fechaTT()">Entendi ✓</button>
+  </div>
+</div>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<div class="wrap">
+
+  <!-- INTRO -->
+  <div class="card intro" style="margin-bottom:28px;">
+    <div class="ico">👩‍💼</div>
+    <div>
+      <h3>Olá! Sou Bruna. Vamos analisar suas campanhas juntas.</h3>
+      <p>Preencha os números de cada campanha com os dados do Google Ads. Clique no link <strong style="color:var(--P)">"onde encontro?"</strong> para saber exatamente onde está cada número. Depois clique em <strong>Analisar Campanhas</strong> para gerar gráficos, scores, comparativo e recomendações personalizadas.</p>
+      <div class="steps-row">
+        <div class="step"><div class="step-n">1</div>Preencha os campos</div>
+        <div class="step"><div class="step-n">2</div>Adicione mais campanhas</div>
+        <div class="step"><div class="step-n">3</div>Clique em Analisar</div>
+        <div class="step"><div class="step-n">4</div>Leia os resultados</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMPANHAS -->
+  <div class="cg" id="campsGrid"></div>
+
+  <!-- AÇÕES -->
+  <div class="acbar">
+    <button class="btn btn-add" id="btnAdd" type="button">＋ Adicionar Campanha</button>
+    <button class="btn btn-primary" id="btnAnalisar" type="button">📊 Analisar Campanhas</button>
+    <button class="btn btn-limpar" id="btnLimpar" type="button">🗑 Limpar Tudo</button>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="res"></div>
+
+</div><!-- /wrap -->
+
+<script>
+/* ─── ESTADO ─── */
+var total = 0;
+
+/* ─── TIPS ─── */
+var TIPS = {
+  impressoes: { t:'Impressões', d:'Número de vezes que seu anúncio apareceu na tela de alguém no Google. Não significa que clicou — apenas que o anúncio foi exibido.', o:'Google Ads → clique na campanha → coluna "Impressões"' },
+  cliques:    { t:'Cliques', d:'Quantas pessoas clicaram no seu anúncio e foram para sua página. Esse número mostra o interesse real.', o:'Google Ads → clique na campanha → coluna "Cliques"' },
+  custo:      { t:'Custo Total Gasto', d:'Quanto foi gasto com anúncios no período. Olhe o total gasto, não o orçamento configurado.', o:'Google Ads → clique na campanha → coluna "Custo"' },
+  posicao:    { t:'Posição Média', d:'Em que posição seu anúncio aparece no Google. Posição 1 = primeiro resultado. Quanto menor, melhor.', o:'Google Ads → campanha → coluna "Posição média"' },
+  qualidade:  { t:'Qualidade do Anúncio', d:'O Google avalia seus anúncios. Melhor qualidade = custo menor e posição mais alta.', o:'Google Ads → Anúncios → indicador ao lado de cada anúncio (Excelente/Bom/Médio/Ruim)' },
+  conversoes: { t:'Conversões Rastreadas', d:'Vezes que o Google detectou alguém realizando uma ação na sua página após clicar no anúncio.', o:'Google Ads → campanha → coluna "Conversões"' },
+  rejeicao:   { t:'Taxa de Rejeição', d:'Porcentagem de pessoas que chegaram na sua página e saíram sem clicar em nada. Acima de 80% é alerta.', o:'Google Analytics → Comportamento → Visão geral → Taxa de rejeição' },
+  whatsapp:   { t:'Mensagens no WhatsApp', d:'Quantas pessoas mandaram mensagem para você no WhatsApp vindo dos anúncios. Anote manualmente toda semana.', o:'Você anota manualmente. Pergunte para cada novo lead como chegou até você.' },
+  consultorias:{ t:'Consultorias Realizadas', d:'Quantas consultorias de descoberta você realizou com leads vindos do Google Ads.', o:'Seu próprio registro de atendimentos' },
+  fechados:   { t:'Pacotes Fechados', d:'Quantos clientes fecharam um pacote de terapia após a consultoria.', o:'Seu registro de vendas' },
+  faturamento:{ t:'Faturamento Gerado', d:'Quanto entrou no período a partir de clientes captados pelo Google Ads.', o:'Seu registro financeiro ou banco' }
+};
+
+function abreTT(campo) {
+  var t = TIPS[campo];
+  if (!t) return;
+  document.getElementById('ttT').textContent = t.t;
+  document.getElementById('ttD').textContent = t.d;
+  document.getElementById('ttO').textContent = t.o;
+  document.getElementById('ttbg').classList.add('on');
+}
+function fechaTT() {
+  document.getElementById('ttbg').classList.remove('on');
+}
+document.getElementById('ttbg').addEventListener('click', function(e) {
+  if (e.target === this) fechaTT();
+});
+
+/* ─── CORES ─── */
+var CORES = ['#6b3fa0','#c9a96e','#2e7d52','#c0392b','#4e2d78'];
+var MEDALHAS = ['🥇','🥈','🥉','4º','5º'];
+
+/* ─── ADICIONAR CAMPANHA ─── */
+function addCamp() {
+  var id = total++;
+  var cor = CORES[id % CORES.length];
+  var grid = document.getElementById('campsGrid');
+  var el = document.createElement('div');
+  el.className = 'cc';
+  el.id = 'camp-' + id;
+  el.innerHTML = buildCampHTML(id, cor);
+  grid.appendChild(el);
+  // garante que o body começa visível
+  var body = document.getElementById('cb-' + id);
+  if (body) { body.classList.add('show'); body.style.display = 'block'; }
+}
+
+function buildCampHTML(id, cor) {
+  return '<div class="cc-hd" onclick="toggleCamp(' + id + ')">' +
+    '<div class="cc-hd-l">' +
+      '<div class="cc-dot" style="background:' + cor + '"></div>' +
+      '<h3>Campanha ' + (id + 1) + '</h3>' +
+    '</div>' +
+    '<span class="cc-chevron up" id="chev-' + id + '">▼</span>' +
+  '</div>' +
+  '<div class="cc-body show" id="cb-' + id + '">' +
+
+    /* IDENTIFICAÇÃO */
+    '<div class="fs">' +
+      '<div class="fs-h fs-id">🏷️ Identificação</div>' +
+      '<div class="fg">' +
+        '<div class="fc w2">' +
+          '<div class="fc-top"><label class="fc-lbl" for="nome-' + id + '">Nome da Campanha</label></div>' +
+          '<input class="fi" type="text" id="nome-' + id + '" placeholder="Ex: Hipnoterapia - Pesquisa" autocomplete="off" oninput="markFilled(this)"/>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="periodo-' + id + '">Período (dias)</label></div>' +
+          '<input class="fi filled" type="number" id="periodo-' + id + '" placeholder="30" value="30" min="1" oninput="markFilled(this)"/>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="orcamento-' + id + '">Orçamento Mensal (R$)</label></div>' +
+          '<input class="fi" type="number" id="orcamento-' + id + '" placeholder="600" step="0.01" min="0" oninput="markFilled(this)"/>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    /* TRÁFEGO */
+    '<div class="fs">' +
+      '<div class="fs-h fs-tr">🟣 Tráfego — Google Ads</div>' +
+      '<div class="fg">' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="impressoes-' + id + '">Impressões</label>' +
+          '<span class="fc-link" onclick="abreTT(\'impressoes\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="impressoes-' + id + '" placeholder="5000" min="0" oninput="markFilled(this)"/>' +
+          '<span class="fdica">Vezes que o anúncio apareceu</span>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="cliques-' + id + '">Cliques</label>' +
+          '<span class="fc-link" onclick="abreTT(\'cliques\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="cliques-' + id + '" placeholder="250" min="0" oninput="markFilled(this)"/>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="custo-' + id + '">Custo Total Gasto (R$)</label>' +
+          '<span class="fc-link" onclick="abreTT(\'custo\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="custo-' + id + '" placeholder="380.00" step="0.01" min="0" oninput="markFilled(this)"/>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="posicao-' + id + '">Posição Média</label>' +
+          '<span class="fc-link" onclick="abreTT(\'posicao\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="posicao-' + id + '" placeholder="1.8" step="0.1" min="1" oninput="markFilled(this)"/>' +
+          '<span class="fdica">1 = topo · menor = melhor</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    /* QUALIDADE */
+    '<div class="fs">' +
+      '<div class="fs-h fs-qu">⭐ Qualidade</div>' +
+      '<div class="fg">' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="qualidade-' + id + '">Qualidade do Anúncio</label>' +
+          '<span class="fc-link" onclick="abreTT(\'qualidade\')">onde encontro?</span></div>' +
+          '<select class="fsel" id="qualidade-' + id + '">' +
+            '<option value="">Selecione...</option>' +
+            '<option value="10">✅ Excelente</option>' +
+            '<option value="7">🟢 Bom</option>' +
+            '<option value="4">🟡 Médio</option>' +
+            '<option value="1">🔴 Ruim</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="iq-' + id + '">Índice de Qualidade (1–10)</label></div>' +
+          '<input class="fi" type="number" id="iq-' + id + '" placeholder="7" min="1" max="10" oninput="markFilled(this)"/>' +
+          '<span class="fdica">Palavras-chave → coluna IQ</span>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="conversoes-' + id + '">Conversões Rastreadas</label>' +
+          '<span class="fc-link" onclick="abreTT(\'conversoes\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="conversoes-' + id + '" placeholder="15" min="0" oninput="markFilled(this)"/>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="rejeicao-' + id + '">Taxa de Rejeição da Página (%)</label>' +
+          '<span class="fc-link" onclick="abreTT(\'rejeicao\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="rejeicao-' + id + '" placeholder="60" min="0" max="100" step="0.1" oninput="markFilled(this)"/>' +
+          '<span class="fdica">Menor = melhor</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    /* FUNIL */
+    '<div class="fs">' +
+      '<div class="fs-h fs-co">🟢 Funil WhatsApp</div>' +
+      '<div class="fg">' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="whatsapp-' + id + '">Mensagens no WhatsApp</label>' +
+          '<span class="fc-link" onclick="abreTT(\'whatsapp\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="whatsapp-' + id + '" placeholder="12" min="0" oninput="markFilled(this)"/>' +
+          '<span class="fdica">Anote manualmente todo dia</span>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="consultorias-' + id + '">Consultorias Realizadas</label>' +
+          '<span class="fc-link" onclick="abreTT(\'consultorias\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="consultorias-' + id + '" placeholder="8" min="0" oninput="markFilled(this)"/>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="fechados-' + id + '">Pacotes Fechados</label>' +
+          '<span class="fc-link" onclick="abreTT(\'fechados\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="fechados-' + id + '" placeholder="5" min="0" oninput="markFilled(this)"/>' +
+          '<span class="fdica">Vendas concluídas</span>' +
+        '</div>' +
+        '<div class="fc">' +
+          '<div class="fc-top"><label class="fc-lbl" for="faturamento-' + id + '">Faturamento Gerado (R$)</label>' +
+          '<span class="fc-link" onclick="abreTT(\'faturamento\')">onde encontro?</span></div>' +
+          '<input class="fi" type="number" id="faturamento-' + id + '" placeholder="1500" step="0.01" min="0" oninput="markFilled(this)"/>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<button class="del-btn" onclick="delCamp(' + id + ')">✕ Remover esta campanha</button>' +
+  '</div>';
+}
+
+function markFilled(el) {
+  if (el.value !== '' && el.value !== '0') {
+    el.classList.add('filled');
+  } else {
+    el.classList.remove('filled');
+  }
+}
+
+function toggleCamp(id) {
+  var body = document.getElementById('cb-' + id);
+  var chev = document.getElementById('chev-' + id);
+  if (!body) return;
+  var isOpen = body.classList.contains('show');
+  if (isOpen) {
+    body.classList.remove('show');
+    body.style.display = 'none';
+    if (chev) chev.classList.remove('up');
+  } else {
+    body.classList.add('show');
+    body.style.display = 'block';
+    if (chev) chev.classList.add('up');
+  }
+}
+
+function delCamp(id) {
+  var el = document.getElementById('camp-' + id);
+  if (el) el.remove();
+}
+
+function limpar() {
+  document.getElementById('campsGrid').innerHTML = '';
+  document.getElementById('res').innerHTML = '';
+  document.getElementById('res').style.display = 'none';
+  total = 0;
+  addCamp();
+  addCamp();
+}
+
+/* ─── COLETA DADOS ─── */
+function getNum(campo, id) {
+  var el = document.getElementById(campo + '-' + id);
+  if (!el) return 0;
+  var v = parseFloat(el.value);
+  return isNaN(v) ? 0 : v;
+}
+function getStr(campo, id) {
+  var el = document.getElementById(campo + '-' + id);
+  return el ? el.value : '';
+}
+
+function coletarDados(id) {
+  return {
+    id: id,
+    nome: getStr('nome', id) || ('Campanha ' + (id + 1)),
+    periodo: getNum('periodo', id) || 30,
+    orcamento: getNum('orcamento', id),
+    impressoes: getNum('impressoes', id),
+    cliques: getNum('cliques', id),
+    custo: getNum('custo', id),
+    posicao: getNum('posicao', id),
+    qualidade: parseFloat(getStr('qualidade', id)) || 0,
+    iq: getNum('iq', id),
+    conversoes: getNum('conversoes', id),
+    rejeicao: getNum('rejeicao', id),
+    whatsapp: getNum('whatsapp', id),
+    consultorias: getNum('consultorias', id),
+    fechados: getNum('fechados', id),
+    faturamento: getNum('faturamento', id)
+  };
+}
+
+/* ─── CALCULAR MÉTRICAS ─── */
+function calcMetricas(d) {
+  var m = {};
+  for (var k in d) m[k] = d[k];
+  m.ctr    = d.impressoes > 0 ? d.cliques / d.impressoes * 100 : 0;
+  m.cpc    = d.cliques > 0 ? d.custo / d.cliques : 0;
+  m.cpl    = d.whatsapp > 0 ? d.custo / d.whatsapp : 0;
+  m.cpC    = d.consultorias > 0 ? d.custo / d.consultorias : 0;
+  m.cpV    = d.fechados > 0 ? d.custo / d.fechados : 0;
+  m.txCW   = d.cliques > 0 ? d.whatsapp / d.cliques * 100 : 0;
+  m.txAg   = d.whatsapp > 0 ? d.consultorias / d.whatsapp * 100 : 0;
+  m.txFe   = d.consultorias > 0 ? d.fechados / d.consultorias * 100 : 0;
+  m.roi    = d.custo > 0 ? (d.faturamento - d.custo) / d.custo * 100 : 0;
+  m.roas   = d.custo > 0 ? d.faturamento / d.custo : 0;
+  m.ticket = d.fechados > 0 ? d.faturamento / d.fechados : 0;
+  m.impD   = d.periodo > 0 ? d.impressoes / d.periodo : 0;
+  m.clkD   = d.periodo > 0 ? d.cliques / d.periodo : 0;
+  m.cusD   = d.periodo > 0 ? d.custo / d.periodo : 0;
+  return m;
+}
+
+/* ─── SCORE ─── */
+function calcScore(m) {
+  var sROI = m.roi >= 500 ? 100 : m.roi >= 300 ? 85 : m.roi >= 150 ? 65 : m.roi >= 50 ? 40 : m.roi > 0 ? 20 : 0;
+  var sCPL = m.cpl === 0 ? 0 : m.cpl <= 40 ? 100 : m.cpl <= 70 ? 75 : m.cpl <= 100 ? 50 : m.cpl <= 150 ? 25 : 10;
+  var sTxF = m.txFe >= 70 ? 100 : m.txFe >= 50 ? 80 : m.txFe >= 30 ? 55 : m.txFe > 0 ? 30 : 0;
+  var sTxC = m.txCW >= 10 ? 100 : m.txCW >= 5 ? 75 : m.txCW >= 2 ? 50 : m.txCW > 0 ? 25 : 0;
+  var sCTR = m.ctr >= 5 ? 100 : m.ctr >= 3 ? 75 : m.ctr >= 1.5 ? 50 : m.ctr > 0 ? 25 : 0;
+  var sCPC = m.cpc === 0 ? 0 : m.cpc <= 1.5 ? 100 : m.cpc <= 3 ? 75 : m.cpc <= 5 ? 50 : m.cpc <= 8 ? 25 : 10;
+  var sQual= m.qualidade >= 9 ? 100 : m.qualidade >= 7 ? 70 : m.qualidade >= 4 ? 40 : m.qualidade > 0 ? 15 : 0;
+  var sTxA = m.txAg >= 60 ? 100 : m.txAg >= 40 ? 75 : m.txAg >= 20 ? 45 : m.txAg > 0 ? 20 : 0;
+  return Math.round(sROI*.20 + sCPL*.15 + sTxF*.15 + sTxC*.12 + sCTR*.12 + sCPC*.10 + sQual*.08 + sTxA*.08);
+}
+
+function classifScore(s) {
+  if (s >= 80) return { t:'Excelente', c:'#2e7d52' };
+  if (s >= 60) return { t:'Bom', c:CORES[0] };
+  if (s >= 40) return { t:'Regular', c:'#b8890a' };
+  if (s >= 20) return { t:'Fraco', c:'#c0392b' };
+  return { t:'Insuficiente', c:'#6b7280' };
+}
+
+/* ─── FORMATAÇÃO ─── */
+function fmt(v, tipo) {
+  if (v === 0 || isNaN(v) || v === undefined) return '—';
+  if (tipo === 'p') return v.toFixed(1) + '%';
+  if (tipo === 'r') return 'R$ ' + v.toFixed(2).replace('.', ',');
+  if (tipo === 'x') return v.toFixed(1) + 'x';
+  if (tipo === 'i') return Math.round(v).toLocaleString('pt-BR');
+  if (tipo === 'd') return v.toFixed(1);
+  return v.toFixed(2);
+}
+
+/* ─── SEMÁFORO ─── */
+function semaforo(v, baixo, bom, inv) {
+  if (inv) return v <= baixo ? 've' : v <= bom ? 'am' : 'vm';
+  return v >= bom ? 've' : v >= baixo ? 'am' : 'vm';
+}
+var semCor  = { ve:'#2e7d52', am:'#b8890a', vm:'#c0392b' };
+var semTxt  = { ve:'Ótimo', am:'Atenção', vm:'Urgente' };
+var semCls  = { ve:'mc-ve', am:'mc-am', vm:'mc-vm' };
+
+/* ─── CARD MÉTRICA ─── */
+function mcCard(val, tipoFmt, semKey, label, sublabel, showBadge) {
+  var cls = semCls[semKey];
+  var cor = semCor[semKey];
+  var badge = showBadge !== false
+    ? '<span class="mc-bdg" style="background:' + cor + '">' + semTxt[semKey] + '</span>'
+    : '';
+  return '<div class="mc ' + cls + '">' +
+    '<div class="mc-val">' + fmt(val, tipoFmt) + '</div>' +
+    '<div class="mc-lbl">' + label + (sublabel ? '<br><span style="font-size:.62rem">' + sublabel + '</span>' : '') + '</div>' +
+    badge +
+  '</div>';
+}
+
+/* ─── FUNIL HTML ─── */
+function buildFunil(m, cor) {
+  var ets = [
+    { n:'👁️ Impressões', v: m.impressoes },
+    { n:'🖱️ Cliques',    v: m.cliques },
+    { n:'📱 WhatsApp',   v: m.whatsapp },
+    { n:'📅 Consultorias', v: m.consultorias },
+    { n:'✅ Fechamentos', v: m.fechados }
+  ];
+  var taxas = ['Taxa de clique','Taxa Clique→WhatsApp','Taxa de Agendamento','Taxa de Fechamento'];
+  var cores2 = [cor, '#9b6ec8', '#2e7d52', '#b8890a', '#4e2d78'];
+  var max = m.impressoes || 1;
+  var h = '';
+  for (var i = 0; i < ets.length; i++) {
+    var e = ets[i];
+    var pct = e.v > 0 ? Math.max(e.v / max * 100, 4) : 0;
+    h += '<div class="fn-et">' +
+      '<div class="fn-row">' +
+        '<div class="fn-nome">' + e.n + '</div>' +
+        '<div class="fn-val">' + fmt(e.v, 'i') + '</div>' +
+      '</div>' +
+      '<div class="fn-bar" style="width:' + Math.max(pct,5) + '%;background:' + cores2[i] + '">' +
+        '<span>' + (e.v > 0 ? fmt(e.v,'i') : '') + '</span>' +
+      '</div>';
+    if (i < ets.length - 1) {
+      var prox = ets[i + 1].v;
+      var taxa2 = (prox > 0 && e.v > 0) ? prox / e.v * 100 : 0;
+      var tc = taxa2 >= 30 ? '#2e7d52' : taxa2 >= 10 ? '#b8890a' : '#c0392b';
+      h += '<div class="fn-seta">↓ <span style="color:' + tc + ';font-weight:700">' +
+        (taxa2 > 0 ? fmt(taxa2,'p') : 'sem dados') + '</span> → ' + taxas[i] + '</div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+/* ─── RECOMENDAÇÕES ─── */
+function buildRecs(m) {
+  var recs = [];
+  if (m.ctr < 2 && m.impressoes > 100)
+    recs.push({p:'al', t:'CTR baixo — revisar títulos dos anúncios', d:'CTR de ' + fmt(m.ctr,'p') + ' significa que poucos clicam. Teste títulos com a dor específica logo no início (ex: "Ansiedade sem solução? Hipnose Online").'});
+  if (m.cpc > 5)
+    recs.push({p:'al', t:'CPC alto — adicionar palavras negativas', d:'CPC de ' + fmt(m.cpc,'r') + ' indica tráfego não qualificado. Revise os Termos de Pesquisa e bloqueie: grátis, youtube, curso, como fazer.'});
+  if (m.txCW < 3 && m.cliques > 20)
+    recs.push({p:'al', t:'Página não converte cliques em WhatsApp', d:'Apenas ' + fmt(m.txCW,'p') + ' dos cliques viram mensagens. Verifique se o botão WhatsApp está visível no topo e se o preço aparece antes do CTA.'});
+  if (m.cpl > 100 && m.cpl > 0)
+    recs.push({p:'al', t:'Custo por lead de ' + fmt(m.cpl,'r') + ' — muito alto', d:'Meta ideal: abaixo de R$70. Melhore a página com depoimento logo abaixo do botão e adicione urgência com vagas reais.'});
+  if (m.txAg < 30 && m.whatsapp > 5)
+    recs.push({p:'me', t:'Muitas mensagens, poucas consultorias agendadas', d:'Apenas ' + fmt(m.txAg,'p') + ' das mensagens viraram consultorias. Crie um script de boas-vindas com 3 perguntas de qualificação.'});
+  if (m.txFe < 40 && m.consultorias > 3)
+    recs.push({p:'me', t:'Taxa de fechamento abaixo de 40%', d:fmt(m.txFe,'p') + ' de fechamento. Na consultoria: Dor → Método → Prova → Oferta. Você tem habilidade — use estrutura.'});
+  if (m.qualidade <= 4 && m.qualidade > 0)
+    recs.push({p:'al', t:'Qualidade do anúncio ruim ou média', d:'Adicione os 15 títulos disponíveis com palavras-chave do grupo e 4 descrições distintas. Afeta custo e posição diretamente.'});
+  if (m.roi >= 300)
+    recs.push({p:'ba', t:'ROI de ' + fmt(m.roi,'p') + ' — campanha excelente!', d:'Esta campanha está muito lucrativa. Considere aumentar o orçamento em 30–50% para escalar os resultados.'});
+  if (m.roi < 100 && m.roi > 0)
+    recs.push({p:'al', t:'Campanha ainda não está sendo lucrativa', d:'ROI de ' + fmt(m.roi,'p') + '. Foco em: aumentar taxa de fechamento, reduzir CPC com negativos e qualificar melhor os leads.'});
+  if (m.rejeicao > 75 && m.rejeicao > 0)
+    recs.push({p:'al', t:'Taxa de rejeição de ' + fmt(m.rejeicao,'p') + ' — página afastando clientes', d:'Causa mais comum: página lenta no celular ou headline do anúncio diferente da headline da página.'});
+  if (recs.length === 0)
+    recs.push({p:'ba', t:'Campanha bem configurada!', d:'Os indicadores estão positivos. Continue monitorando e foque em escalar o que está funcionando.'});
+  return recs;
+}
+
+/* ─── BARRA GRÁFICO ─── */
+function buildBar(nome, val, maxVal, cor, tipoFmt) {
+  var pct = maxVal > 0 ? Math.min(val / maxVal * 100, 100) : 0;
+  return '<div class="gb-row">' +
+    '<div class="gb-nome">' + nome + '</div>' +
+    '<div class="gb-track"><div class="gb-fill" style="width:' + pct + '%;background:' + cor + '">' + fmt(val, tipoFmt) + '</div></div>' +
+    '<div class="gb-val" style="color:' + cor + '">' + fmt(val, tipoFmt) + '</div>' +
+  '</div>';
+}
+
+/* ─── ANALISAR ─── */
+function analisar() {
+  var ids = [];
+  var allInputs = document.querySelectorAll('[id^="nome-"]');
+  allInputs.forEach(function(el) {
+    var parts = el.id.split('-');
+    var id = parseInt(parts[1]);
+    if (!isNaN(id)) ids.push(id);
+  });
+  if (ids.length === 0) { alert('Adicione pelo menos uma campanha antes de analisar!'); return; }
+
+  var ms = ids.map(function(id) {
+    var d = coletarDados(id);
+    var m = calcMetricas(d);
+    m.score = calcScore(m);
+    return m;
+  });
+  ms.sort(function(a, b) { return b.score - a.score; });
+
+  var h = '';
+
+  /* RANKING */
+  h += '<div class="rs"><div class="rs-tit">🏆 Ranking de Performance</div><div class="rk-grid">';
+  ms.forEach(function(m, i) {
+    var c2 = classifScore(m.score);
+    var cor = CORES[m.id % CORES.length];
+    h += '<div class="rk-card" style="border-color:' + cor + ';box-shadow:0 4px 24px ' + cor + '22">' +
+      '<div class="rk-pos" style="background:' + c2.c + '">' + (i+1) + '</div>' +
+      '<span class="rk-emoji">' + MEDALHAS[i] + '</span>' +
+      '<div class="rk-nome" style="color:' + cor + '">' + m.nome + '</div>' +
+      '<div class="rk-score" style="color:' + c2.c + '">' + m.score + '</div>' +
+      '<div class="rk-sub">Score / 100</div>' +
+      '<span class="rk-cl" style="background:' + c2.c + '">' + c2.t + '</span>' +
+    '</div>';
+  });
+  h += '</div></div>';
+
+  /* INSIGHT */
+  if (ms.length > 1) {
+    var melhor = ms[0];
+    var pior = ms[ms.length - 1];
+    var mROI = ms.reduce(function(a,b){ return a.roi > b.roi ? a : b; });
+    var mCTR = ms.reduce(function(a,b){ return a.ctr > b.ctr ? a : b; });
+    h += '<div class="insight">' +
+      '<h3>💡 Insights da Análise Comparativa</h3>' +
+      '<ul>' +
+        '<li>A campanha <strong>"' + melhor.nome + '"</strong> lidera com score ' + melhor.score + '/100 — é o modelo a ser replicado.</li>' +
+        (mROI.roi > 0 ? '<li>Melhor ROI em <strong>"' + mROI.nome + '"</strong>: ' + fmt(mROI.roi,'p') + ' de retorno sobre o investimento.</li>' : '') +
+        (mCTR.ctr > 0 ? '<li>Melhor CTR em <strong>"' + mCTR.nome + '"</strong>: ' + fmt(mCTR.ctr,'p') + ' de taxa de clique.</li>' : '') +
+        (ms.length > 1 ? '<li>A campanha <strong>"' + pior.nome + '"</strong> precisa de atenção — score ' + pior.score + '/100, diferença de ' + (melhor.score - pior.score) + ' pontos da líder.</li>' : '') +
+      '</ul></div>';
+  }
+
+  /* GRÁFICOS COMPARATIVOS */
+  if (ms.length > 1) {
+    var grafDefs = [
+      { k:'ctr', l:'CTR (%)', t:'p' },
+      { k:'cpc', l:'CPC Médio (R$)', t:'r' },
+      { k:'cpl', l:'Custo por Lead (R$)', t:'r' },
+      { k:'roi', l:'ROI (%)', t:'p' },
+      { k:'txFe', l:'Taxa de Fechamento (%)', t:'p' },
+      { k:'faturamento', l:'Faturamento Gerado (R$)', t:'r' }
+    ];
+    h += '<div class="rs"><div class="rs-tit">📊 Gráficos Comparativos</div><div class="gf-grid">';
+    grafDefs.forEach(function(g) {
+      var vals = ms.map(function(m){ return m[g.k]; });
+      var maxVal = Math.max.apply(null, vals) * 1.25 || 1;
+      h += '<div class="gf-card"><div class="gf-tit">📈 ' + g.l + '</div>';
+      ms.forEach(function(m) {
+        h += buildBar(m.nome, m[g.k], maxVal, CORES[m.id % CORES.length], g.t);
+      });
+      h += '</div>';
+    });
+    h += '</div></div>';
+
+    /* TABELA COMPARATIVA */
+    var bvMax = function(arr) { var f = arr.filter(function(v){return v>0;}); return f.length ? Math.max.apply(null,f) : null; };
+    var bvMin = function(arr) { var f = arr.filter(function(v){return v>0;}); return f.length ? Math.min.apply(null,f) : null; };
+    var mCTRv = bvMax(ms.map(function(m){return m.ctr;}));
+    var mCPCv = bvMin(ms.map(function(m){return m.cpc;}));
+    var mCPLv = bvMin(ms.map(function(m){return m.cpl;}));
+    var mROIv = bvMax(ms.map(function(m){return m.roi;}));
+
+    h += '<div class="rs"><div class="rs-tit">📋 Tabela Comparativa Completa</div><div class="tab-wrap"><table>';
+    h += '<tr><th>Métrica</th>' + ms.map(function(m){ return '<th style="background:' + CORES[m.id%CORES.length] + '">' + m.nome + '</th>'; }).join('') + '</tr>';
+    h += '<tr class="ts"><td colspan="' + (ms.length+1) + '">🟣 Tráfego</td></tr>';
+    h += '<tr><td>Impressões</td>' + ms.map(function(m){ return '<td>' + fmt(m.impressoes,'i') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Cliques</td>' + ms.map(function(m){ return '<td>' + fmt(m.cliques,'i') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>CTR</td>' + ms.map(function(m){ return '<td class="' + (m.ctr===mCTRv?'tv':m.ctr<2&&m.ctr>0?'tr2':'ta') + '">' + fmt(m.ctr,'p') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>CPC Médio</td>' + ms.map(function(m){ return '<td class="' + (m.cpc===mCPCv?'tv':m.cpc>6?'tr2':'ta') + '">' + fmt(m.cpc,'r') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Custo Total</td>' + ms.map(function(m){ return '<td>' + fmt(m.custo,'r') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Posição Média</td>' + ms.map(function(m){ return '<td class="' + (m.posicao>0&&m.posicao<=2?'tv':m.posicao>3?'tr2':'ta') + '">' + fmt(m.posicao,'d') + '</td>'; }).join('') + '</tr>';
+    h += '<tr class="ts"><td colspan="' + (ms.length+1) + '">🟢 Funil WhatsApp</td></tr>';
+    h += '<tr><td>WhatsApp Recebidos</td>' + ms.map(function(m){ return '<td>' + fmt(m.whatsapp,'i') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Taxa Clique → WhatsApp</td>' + ms.map(function(m){ return '<td class="' + (m.txCW>=5?'tv':m.txCW<2&&m.txCW>0?'tr2':'ta') + '">' + fmt(m.txCW,'p') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Custo por Lead (CPL)</td>' + ms.map(function(m){ return '<td class="' + (m.cpl===mCPLv?'tv':m.cpl>100?'tr2':'ta') + '">' + fmt(m.cpl,'r') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Taxa Agendamento</td>' + ms.map(function(m){ return '<td class="' + (m.txAg>=50?'tv':m.txAg<20&&m.txAg>0?'tr2':'ta') + '">' + fmt(m.txAg,'p') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Taxa de Fechamento</td>' + ms.map(function(m){ return '<td class="' + (m.txFe>=60?'tv':m.txFe<30&&m.txFe>0?'tr2':'ta') + '">' + fmt(m.txFe,'p') + '</td>'; }).join('') + '</tr>';
+    h += '<tr class="ts"><td colspan="' + (ms.length+1) + '">✨ Financeiro</td></tr>';
+    h += '<tr><td>Faturamento Gerado</td>' + ms.map(function(m){ return '<td class="' + (m.faturamento>0?'tv':'') + '">' + fmt(m.faturamento,'r') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>Ticket Médio</td>' + ms.map(function(m){ return '<td>' + fmt(m.ticket,'r') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>ROAS</td>' + ms.map(function(m){ return '<td class="' + (m.roas>=3?'tv':m.roas>=1?'ta':'tr2') + '">' + fmt(m.roas,'x') + '</td>'; }).join('') + '</tr>';
+    h += '<tr><td>ROI</td>' + ms.map(function(m){ return '<td class="' + (m.roi===mROIv?'tv':m.roi<0?'tr2':'ta') + '">' + fmt(m.roi,'p') + '</td>'; }).join('') + '</tr>';
+    h += '<tr class="ts"><td colspan="' + (ms.length+1) + '">⭐ Score Final</td></tr>';
+    h += '<tr><td><strong>SCORE TOTAL</strong></td>' + ms.map(function(m){ var c2=classifScore(m.score); return '<td><strong style="color:'+c2.c+';font-size:1.05rem">'+m.score+'/100</strong><br><span style="font-size:.68rem;color:'+c2.c+'">'+c2.t+'</span></td>'; }).join('') + '</tr>';
+    h += '</table></div></div>';
+  }
+
+  /* ANÁLISE INDIVIDUAL */
+  h += '<div class="rs"><div class="rs-tit">🔍 Análise Individual Detalhada</div>';
+  ms.forEach(function(m, rank) {
+    var cor = CORES[m.id % CORES.length];
+    var c2 = classifScore(m.score);
+    var recs = buildRecs(m);
+
+    var semCTR  = semaforo(m.ctr, 2, 4, false);
+    var semCPC  = semaforo(m.cpc, 3, 6, true);
+    var semCPL  = semaforo(m.cpl, 100, 60, true);
+    var semTxCW = semaforo(m.txCW, 2, 5, false);
+    var semTxAg = semaforo(m.txAg, 25, 50, false);
+    var semTxFe = semaforo(m.txFe, 30, 60, false);
+    var semROI  = semaforo(m.roi, 50, 200, false);
+
+    var bSaude = [
+      { l:'CTR', v:Math.min(m.ctr/8*100,100), c:semCor[semCTR], t:fmt(m.ctr,'p') },
+      { l:'Taxa Clique → WhatsApp', v:Math.min(m.txCW/10*100,100), c:semCor[semTxCW], t:fmt(m.txCW,'p') },
+      { l:'Taxa de Fechamento', v:Math.min(m.txFe,100), c:semCor[semTxFe], t:fmt(m.txFe,'p') },
+      { l:'ROI', v:Math.min(Math.max(m.roi/500*100,0),100), c:semCor[semROI], t:fmt(m.roi,'p') },
+      { l:'Score Geral', v:m.score, c:c2.c, t:m.score+'/100' }
+    ];
+
+    h += '<div class="ai">' +
+      '<div class="ai-hd" style="background:linear-gradient(135deg,' + cor + '12,' + cor + '03)">' +
+        '<div class="ai-hd-l">' +
+          '<div class="ai-ponto" style="background:' + cor + '"></div>' +
+          '<div>' +
+            '<h3 style="color:' + cor + '">' + m.nome + '</h3>' +
+            '<p>' + m.periodo + ' dias analisados · ' + MEDALHAS[rank] + ' ' + (rank+1) + 'º lugar no ranking</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sc-circle" style="background:' + c2.c + ';box-shadow:0 8px 24px ' + c2.c + '44">' +
+          '<div class="sc-n">' + m.score + '</div>' +
+          '<div class="sc-t">' + c2.t + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ai-body">' +
+
+        /* FUNIL */
+        '<div class="funil-box">' +
+          '<div class="funil-tit">📊 Funil de Conversão — do Anúncio ao Fechamento</div>' +
+          buildFunil(m, cor) +
+        '</div>' +
+
+        /* TRÁFEGO */
+        '<div class="sub-lbl">🟣 Tráfego e Cliques</div>' +
+        '<div class="mc4">' +
+          mcCard(m.ctr, 'p', semCTR, 'CTR', 'Meta: acima de 3%', true) +
+          mcCard(m.cpc, 'r', semCPC, 'CPC Médio', 'Meta: abaixo de R$3', true) +
+          '<div class="mc mc-pr"><div class="mc-val">' + fmt(m.impD,'i') + '</div><div class="mc-lbl">Impressões/Dia</div></div>' +
+          '<div class="mc mc-pr"><div class="mc-val">' + fmt(m.clkD,'d') + '</div><div class="mc-lbl">Cliques/Dia</div></div>' +
+        '</div>' +
+
+        /* CONVERSÃO */
+        '<div class="sub-lbl">🟢 Funil de Conversão</div>' +
+        '<div class="mc4">' +
+          mcCard(m.txCW, 'p', semTxCW, 'Clique → WhatsApp', 'Meta: acima de 5%', true) +
+          mcCard(m.cpl, 'r', semCPL, 'Custo por Lead', 'Meta: abaixo de R$70', true) +
+          mcCard(m.txAg, 'p', semTxAg, 'WhatsApp → Consult.', 'Meta: acima de 50%', true) +
+          mcCard(m.txFe, 'p', semTxFe, 'Taxa de Fechamento', 'Meta: acima de 60%', true) +
+        '</div>' +
+
+        /* FINANCEIRO */
+        '<div class="sub-lbl">✨ Resultado Financeiro</div>' +
+        '<div class="mc3">' +
+          mcCard(m.roi, 'p', semROI, 'ROI', 'Meta: acima de 200%', true) +
+          '<div class="mc mc-go"><div class="mc-val">' + fmt(m.roas,'x') + '</div><div class="mc-lbl">ROAS<br><span style="font-size:.62rem">Retorno por R$1 gasto</span></div></div>' +
+          '<div class="mc mc-go"><div class="mc-val">' + fmt(m.faturamento,'r') + '</div><div class="mc-lbl">Faturamento Gerado</div></div>' +
+        '</div>' +
+
+        /* BARRAS SAÚDE */
+        '<div class="sub-lbl" style="margin-top:8px">📈 Saúde Geral da Campanha</div>' +
+        bSaude.map(function(b) {
+          return '<div class="sh-row">' +
+            '<div class="sh-lbl">' + b.l + '</div>' +
+            '<div class="sh-track"><div class="sh-fill" style="width:' + b.v + '%;background:' + b.c + '"></div></div>' +
+            '<div class="sh-val" style="color:' + b.c + '">' + b.t + '</div>' +
+          '</div>';
+        }).join('') +
+
+        '<div class="divider"></div>' +
+
+        /* RECOMENDAÇÕES */
+        '<div class="rec-tit">🎯 Recomendações para "' + m.nome + '"</div>' +
+        '<div class="recs">' +
+        recs.map(function(r) {
+          var ico = r.p==='al' ? '!' : r.p==='me' ? '⚡' : '✓';
+          return '<div class="rec rec-' + r.p + '">' +
+            '<div class="rec-ic">' + ico + '</div>' +
+            '<div><strong>' + r.t + '</strong><span>' + r.d + '</span></div>' +
+          '</div>';
+        }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  });
+  h += '</div>';
+
+  h += '<div class="footer">Análise gerada por <strong>Bruna Costa</strong> — Sistema de Agentes Especialistas · Eliane Silva Hipnoterapeuta · ' + new Date().toLocaleDateString('pt-BR') + '</div>';
+
+  var resEl = document.getElementById('res');
+  resEl.innerHTML = h;
+  resEl.style.display = 'block';
+  setTimeout(function() { resEl.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120);
+}
+
+/* ─── EVENTOS DOS BOTÕES ─── */
+document.getElementById('btnAdd').addEventListener('click', function() { addCamp(); });
+document.getElementById('btnAnalisar').addEventListener('click', function() { analisar(); });
+document.getElementById('btnLimpar').addEventListener('click', function() { limpar(); });
+
+/* ─── INICIALIZAR ─── */
+addCamp();
+addCamp();
+</script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+/*
+  COMO USAR NO WORDPRESS:
+  1. No painel do WordPress, vá em: Aparência > Personalizar
+  2. Clique em "CSS adicional"
+  3. Cole TODO este CSS lá dentro
+  4. Clique em "Publicar"
+*/
+
+/* =============================
+   VARIÁVEIS E BASE
+   ============================= */
+.ev-section,
+.ev-hero,
+.ev-nav,
+.ev-cta,
+.ev-footer,
+.ev-testimonials,
+.ev-process,
+.ev-offers,
+.ev-about {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.75;
+  color: #fefefe;
+}
+
+.ev-container {
+  width: min(1180px, calc(100% - 3rem));
+  margin: 0 auto;
+}
+
+/* =============================
+   NAVEGAÇÃO
+   ============================= */
+.ev-nav {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  backdrop-filter: blur(24px);
+  background: rgba(5, 3, 3, 0.95);
+  border-bottom: 1px solid rgba(254, 254, 254, 0.08);
+  padding: 0;
+}
+
+.ev-nav-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.ev-brand {
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+  color: #fefefe;
+  text-decoration: none;
+}
+
+.ev-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ev-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  background: rgba(76, 206, 143, 0.16);
+  color: #4cce8f;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ev-nav-link {
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fefefe;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.ev-nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fefefe;
+}
+
+/* =============================
+   BOTÕES
+   ============================= */
+.ev-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 1.8rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.ev-button:hover {
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.ev-button-primary {
+  background: linear-gradient(135deg, #4cce8f, #725de8);
+  color: #050303 !important;
+}
+
+.ev-button-secondary {
+  border: 1px solid rgba(254, 254, 254, 0.25);
+  color: #fefefe !important;
+  background: transparent;
+}
+
+.ev-button-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* =============================
+   HERO
+   ============================= */
+.ev-hero {
+  padding: 5rem 0 6rem;
+  background: radial-gradient(circle at top left, rgba(76, 206, 143, 0.12), transparent 20%),
+    radial-gradient(circle at top right, rgba(114, 93, 232, 0.16), transparent 18%),
+    linear-gradient(180deg, #050303 0%, #0f080a 100%);
+}
+
+.ev-hero-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.ev-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #4cce8f;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  margin-bottom: 1rem;
+}
+
+.ev-hero-copy h1 {
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  margin: 0.5rem 0 0;
+  line-height: 1.1;
+  color: #fefefe;
+}
+
+.ev-hero-copy p {
+  color: #b5b0b8;
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 1.5rem 0 0;
+}
+
+.ev-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.ev-hero-panel {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ev-hero-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 32px;
+  padding: 2.2rem;
+  backdrop-filter: blur(18px);
+}
+
+.ev-tag {
+  display: inline-flex;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: rgba(76, 206, 143, 0.16);
+  color: #4cce8f;
+  font-weight: 700;
+  margin: 0;
+}
+
+.ev-hero-card h2 {
+  margin: 1rem 0;
+  font-size: 1.5rem;
+  color: #fefefe;
+}
+
+.ev-hero-card p {
+  color: #b5b0b8;
+  margin-bottom: 1.5rem;
+}
+
+.ev-hero-badges {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.ev-hero-badges span {
+  display: inline-flex;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fefefe;
+  font-size: 0.9rem;
+}
+
+/* =============================
+   STATS
+   ============================= */
+.ev-stats-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.ev-stat-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 1.35rem 1.5rem;
+}
+
+.ev-stat-value {
+  font-size: 1.6rem;
+  color: #fcca6a;
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+
+.ev-stat-card p {
+  margin: 0;
+  color: #b5b0b8;
+}
+
+/* =============================
+   SEÇÕES GERAIS
+   ============================= */
+.ev-section {
+  padding: 4rem 0;
+  background: #050303;
+}
+
+.ev-section-head {
+  max-width: 720px;
+  margin-bottom: 2rem;
+}
+
+.ev-section-label {
+  display: inline-flex;
+  align-items: center;
+  color: #4cce8f;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.ev-section-head h2,
+.ev-section h2 {
+  font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+  margin: 0;
+  color: #fefefe;
+  line-height: 1.2;
+}
+
+/* =============================
+   GRIDS
+   ============================= */
+.ev-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.ev-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+/* =============================
+   CARDS FEATURE
+   ============================= */
+.ev-feature-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  padding: 1.7rem;
+  transition: transform 0.2s ease;
+}
+
+.ev-feature-card:hover {
+  transform: translateY(-5px);
+}
+
+.ev-feature-card h3 {
+  margin: 0 0 0.85rem;
+  color: #fefefe;
+}
+
+.ev-feature-card p {
+  color: #b5b0b8;
+  margin: 0;
+}
+
+/* =============================
+   OFERTAS
+   ============================= */
+.ev-offers {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ev-offer-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  padding: 2rem;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease;
+}
+
+.ev-offer-card:hover {
+  transform: translateY(-5px);
+}
+
+.ev-offer-card h3 {
+  color: #fefefe;
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.ev-offer-card > p {
+  color: #b5b0b8;
+  margin: 0;
+}
+
+.ev-offer-value {
+  color: #fcca6a;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0.5rem 0 1rem !important;
+}
+
+.ev-offer-primary {
+  border-color: rgba(76, 206, 143, 0.3) !important;
+}
+
+.ev-offer-secondary {
+  border-color: rgba(114, 93, 232, 0.3) !important;
+}
+
+.ev-offer-tertiary {
+  border-color: rgba(252, 202, 106, 0.3) !important;
+}
+
+/* =============================
+   PROCESSO
+   ============================= */
+.ev-process {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ev-process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.ev-process-step {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: transform 0.2s ease;
+}
+
+.ev-process-step:hover {
+  transform: translateY(-5px);
+}
+
+.ev-process-step strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #4cce8f;
+  color: #050303;
+  font-size: 1.1rem;
+}
+
+.ev-process-step h3 {
+  margin: 0;
+  color: #fefefe;
+}
+
+.ev-process-step p {
+  color: #b5b0b8;
+  margin: 0;
+}
+
+/* =============================
+   DEPOIMENTOS
+   ============================= */
+.ev-testimonials {
+  background: radial-gradient(circle at top, rgba(211, 174, 234, 0.1), transparent 40%), #050303;
+}
+
+.ev-testimonial-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  padding: 2rem;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease;
+}
+
+.ev-testimonial-card:hover {
+  transform: translateY(-5px);
+}
+
+.ev-testimonial-card p {
+  color: #fefefe;
+  font-size: 1.05rem;
+  font-style: italic;
+  margin-bottom: 1.5rem;
+}
+
+.ev-testimonial-card span {
+  color: #fcca6a;
+  font-weight: 700;
+}
+
+/* =============================
+   CTA / CONTATO
+   ============================= */
+.ev-cta {
+  padding: 5rem 0;
+  background: linear-gradient(180deg, #0a0508 0%, #050303 100%);
+}
+
+.ev-cta-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.ev-cta h2 {
+  color: #fefefe;
+  font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+  margin: 0.5rem 0 1rem;
+}
+
+.ev-cta > .ev-container > div > p:last-child {
+  color: #b5b0b8;
+}
+
+.ev-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+
+/* =============================
+   RODAPÉ
+   ============================= */
+.ev-footer {
+  padding: 2rem 0 3rem;
+  background: #050303;
+}
+
+.ev-footer-content {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 1.5rem;
+}
+
+.ev-footer-content p {
+  color: #b5b0b8;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* =============================
+   RESPONSIVO
+   ============================= */
+@media (max-width: 980px) {
+  .ev-hero-grid,
+  .ev-cta-grid,
+  .ev-grid-2,
+  .ev-grid-3,
+  .ev-process-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ev-cta-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .ev-nav-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .ev-hero-copy h1 {
+    font-size: 2.2rem;
+  }
+
+  .ev-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ev-hero-actions .ev-button {
+    text-align: center;
+  }
+}
